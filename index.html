@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Chat App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      margin: 0;
+    }
+    #messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .msg {
+      background: #1e293b;
+      padding: 8px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+    }
+    .name {
+      font-weight: bold;
+      color: #38bdf8;
+    }
+    #inputArea {
+      display: flex;
+      padding: 10px;
+      background: #020617;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      margin-right: 6px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background: #22c55e;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="messages"></div>
+
+<div id="inputArea">
+  <input id="messageInput" placeholder="Type message..." />
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  // 🔴 REPLACE THIS WITH YOUR FIREBASE CONFIG
+  var firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+    projectId: "YOUR_PROJECT",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "APP_ID"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  var database = firebase.database();
+
+  var username = prompt("Enter your name");
+
+  function sendMessage() {
+    var text = document.getElementById("messageInput").value;
+    if (text.trim() === "") return;
+
+    database.ref("messages").push({
+      name: username,
+      message: text
+    });
+
+    document.getElementById("messageInput").value = "";
+  }
+
+  database.ref("messages").on("child_added", function(snapshot) {
+    var data = snapshot.val();
+    var msgDiv = document.createElement("div");
+    msgDiv.className = "msg";
+    msgDiv.innerHTML = "<span class='name'>" + data.name + ":</span> " + data.message;
+    document.getElementById("messages").appendChild(msgDiv);
+    msgDiv.scrollIntoView();
+  });
+</script>
+
+</body>
+</html>
